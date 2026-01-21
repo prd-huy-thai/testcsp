@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+
+  <!--
+    CSP:
+      - default-src: cho phép nội dung từ chính trang
+      - connect-src: chặn domain paradox.ai nhưng cho phép hết các host khác
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="
+          default-src 'self';
+          connect-src 'self' https:;
+          connect-src !https://chrome.test.paradox.ai;
+        ">
+  <title>CSP Block Only Paradox API</title>
+</head>
+<body>
+  <h1>🚫 CSP Block Only Paradox API</h1>
+
+  <script>
+    // Thử call API paradox → sẽ bị chặn
+    fetch("https://chrome.test.paradox.ai/api/v1/settings/acl-roles/permissions")
+      .then(res => console.log("paradox response:", res))
+      .catch(err => console.error("paradox BLOCKED:", err));
+
+    // Thử call API khác → được phép
+    fetch("https://httpbin.org/get")
+      .then(res => res.json())
+      .then(data => console.log("other API allowed:", data))
+      .catch(err => console.error(err));
+  </script>
+</body>
+</html>
